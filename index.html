@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゴーヤレンタカー UX改善デモ</title>
+<style>
+  :root {
+    --color-primary: #00a3a1;
+    --color-primary-dark: #008785;
+    --color-accent: #ff6b5b;
+    --color-text: #1a2b33;
+    --color-text-sub: #5c6b73;
+    --color-border: #e5ebee;
+    --color-bg: #f7f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--color-text);
+    background: var(--color-bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+  .hero {
+    background: linear-gradient(135deg, #00a3a1 0%, #00c5c2 100%);
+    border-radius: 20px;
+    padding: 40px 28px;
+    color: #fff;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -30px; bottom: -30px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; padding: 4px 10px;
+    background: rgba(255,255,255,0.25); border-radius: 999px;
+    margin-bottom: 14px; letter-spacing: 0.05em;
+  }
+  .hero-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .hero-sub { font-size: 14px; opacity: 0.95; }
+  .section-label {
+    font-size: 12px; font-weight: 600; color: var(--color-text-sub);
+    letter-spacing: 0.08em; margin-bottom: 12px;
+  }
+  .demo-card {
+    display: block;
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(20, 50, 70, 0.06);
+    text-decoration: none;
+    color: inherit;
+    transition: all .15s;
+    border: 2px solid transparent;
+  }
+  .demo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(20, 50, 70, 0.1);
+    border-color: var(--color-primary);
+  }
+  .demo-card.recommended { border-color: var(--color-primary); }
+  .demo-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+  }
+  .demo-num {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(0, 163, 161, 0.12);
+    color: var(--color-primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .demo-card.recommended .demo-num {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .demo-title { font-size: 17px; font-weight: 700; flex: 1; }
+  .demo-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    background: var(--color-accent); color: #fff;
+    letter-spacing: 0.04em;
+  }
+  .demo-desc {
+    font-size: 13px; color: var(--color-text-sub);
+    margin-left: 44px;
+  }
+  .demo-arrow {
+    margin-top: 12px; margin-left: 44px;
+    font-size: 13px; color: var(--color-primary);
+    font-weight: 600;
+  }
+  .footer-note {
+    margin-top: 32px; padding: 16px;
+    background: #fff; border-radius: 12px;
+    font-size: 12px; color: var(--color-text-sub);
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(20, 50, 70, 0.06);
+  }
+  .logo {
+    color: var(--color-primary);
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .logo::before { content: "🌺 "; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">ゴーヤレンタカー</div>
+
+  <div class="hero">
+    <span class="hero-tag">UX改善デモ</span>
+    <h1 class="hero-title">予約サイトUX改善案</h1>
+    <div class="hero-sub">3種類のデモをご確認いただけます。スマートフォン・PCどちらでも動作します。</div>
+  </div>
+
+  <div class="section-label">デモ一覧</div>
+
+  <a class="demo-card recommended" href="./booking-flow.html">
+    <div class="demo-head">
+      <div class="demo-num">1</div>
+      <div class="demo-title">統合予約フロー</div>
+      <span class="demo-tag">最新版</span>
+    </div>
+    <div class="demo-desc">
+      日程軸・価格軸の二重入口から実予約完了までの一連のフロー。
+      TOP→検索/カレンダー→3ステップ予約フォーム→完了 まで通しで体験できます。
+    </div>
+    <div class="demo-arrow">体験する →</div>
+  </a>
+
+  <a class="demo-card" href="./calendar-ux-demo.html">
+    <div class="demo-head">
+      <div class="demo-num">2</div>
+      <div class="demo-title">料金カレンダー単体</div>
+    </div>
+    <div class="demo-desc">
+      月次カレンダーで日別料金と空き状況を表示。
+      4色のヒートマップで安い日・繁忙日が一目で分かります。
+    </div>
+    <div class="demo-arrow">体験する →</div>
+  </a>
+
+  <a class="demo-card" href="./booking-ux-demo.html">
+    <div class="demo-head">
+      <div class="demo-num">3</div>
+      <div class="demo-title">予約フォーム単体（旧版）</div>
+    </div>
+    <div class="demo-desc">
+      8ステップ→3ステップに圧縮した予約フォームのみのデモ。
+      参考用。最新版は「1. 統合予約フロー」をご覧ください。
+    </div>
+    <div class="demo-arrow">体験する →</div>
+  </a>
+
+  <div class="footer-note">
+    本デモはモックアップです。入力データは保存されません。
+  </div>
+</div>
+</body>
+</html>

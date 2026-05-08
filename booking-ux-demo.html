@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ご予約 - ゴーヤレンタカー</title>
+<style>
+  :root {
+    --color-primary: #00a3a1;
+    --color-primary-dark: #008785;
+    --color-accent: #ff6b5b;
+    --color-text: #1a2b33;
+    --color-text-sub: #5c6b73;
+    --color-border: #e5ebee;
+    --color-bg: #f7f9fa;
+    --color-bg-card: #ffffff;
+    --color-success: #00a3a1;
+    --shadow-sm: 0 1px 3px rgba(20, 50, 70, 0.06);
+    --shadow-md: 0 4px 16px rgba(20, 50, 70, 0.08);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--color-text);
+    background: var(--color-bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  .site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    padding: 16px 0;
+  }
+  .site-header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .site-logo {
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+  .site-logo::before {
+    content: "🌺";
+    margin-right: 6px;
+  }
+
+  .progress {
+    margin-bottom: 32px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .progress-step {
+    font-size: 13px;
+    color: var(--color-text-sub);
+    letter-spacing: 0.04em;
+  }
+  .progress-step strong {
+    color: var(--color-primary);
+    font-size: 16px;
+    margin-right: 2px;
+  }
+  .progress-percent {
+    font-size: 12px;
+    color: var(--color-text-sub);
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary) 0%, #4dd0c8 100%);
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .page-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: 0.01em;
+  }
+  .page-subtitle {
+    color: var(--color-text-sub);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .step { display: none; animation: fadeIn .3s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(0, 163, 161, 0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .section-hint {
+    font-size: 13px;
+    color: var(--color-text-sub);
+    margin-bottom: 16px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field-grid.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 540px) {
+    .field-grid, .field-grid.three { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-label {
+    font-size: 13px;
+    color: var(--color-text-sub);
+    font-weight: 500;
+  }
+  .field-label .required {
+    color: var(--color-accent);
+    margin-left: 4px;
+    font-size: 11px;
+  }
+  .field-input,
+  .field-select {
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    background: #fff;
+    color: var(--color-text);
+    transition: border-color .15s, box-shadow .15s;
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+  }
+  .field-input:focus,
+  .field-select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 163, 161, 0.12);
+  }
+  .field-select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3e%3cpath fill='%235c6b73' d='M6 8L0 0h12z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
+
+  .card-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-option {
+    display: block;
+    cursor: pointer;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    background: #fff;
+    transition: all .15s;
+    position: relative;
+  }
+  .card-option:hover { border-color: #b8d6d4; }
+  .card-option input { position: absolute; opacity: 0; pointer-events: none; }
+  .card-option .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .card-option .radio-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #cdd5d9;
+    flex-shrink: 0;
+    position: relative;
+    transition: all .15s;
+  }
+  .card-option .card-name {
+    font-weight: 600;
+    font-size: 15px;
+    flex: 1;
+  }
+  .card-option .card-price {
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .card-option .card-price small {
+    color: var(--color-text-sub);
+    font-weight: 500;
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .card-option .card-desc {
+    font-size: 13px;
+    color: var(--color-text-sub);
+    padding-left: 32px;
+  }
+  .card-option input:checked + .card-head + .card-desc,
+  .card-option input:checked ~ * { /* fallback */ }
+  .card-option:has(input:checked) {
+    border-color: var(--color-primary);
+    background: #f0fafa;
+    box-shadow: 0 0 0 3px rgba(0, 163, 161, 0.08);
+  }
+  .card-option:has(input:checked) .radio-dot {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+  }
+  .card-option:has(input:checked) .radio-dot::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .checkbox-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    cursor: pointer;
+    background: #fff;
+    transition: all .15s;
+  }
+  .check-option:hover { border-color: #b8d6d4; }
+  .check-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+  }
+  .check-option .check-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .check-option .check-price { font-size: 14px; color: var(--color-text-sub); white-space: nowrap; }
+  .check-option:has(input:checked) {
+    border-color: var(--color-primary);
+    background: #f0fafa;
+  }
+
+  .summary-bar {
+    background: linear-gradient(135deg, #00a3a1 0%, #007a78 100%);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-md);
+  }
+  .summary-bar .label {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-bottom: 2px;
+  }
+  .summary-bar .price {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .summary-bar .price small {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-left: 4px;
+  }
+  .summary-bar .nights {
+    font-size: 13px;
+    opacity: 0.9;
+    text-align: right;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .btn {
+    height: 52px;
+    padding: 0 28px;
+    border-radius: 26px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 163, 161, 0.3);
+  }
+  .btn-primary:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 163, 161, 0.35);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-text {
+    background: transparent;
+    color: var(--color-text-sub);
+    padding: 0 8px;
+  }
+  .btn-text:hover { color: var(--color-text); }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .review-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 14px;
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-row .key { color: var(--color-text-sub); }
+  .review-row .val { font-weight: 600; text-align: right; }
+
+  .complete {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .complete-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0, 163, 161, 0.3);
+  }
+  .complete-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .complete-sub { color: var(--color-text-sub); font-size: 14px; }
+  .complete-code {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 12px 24px;
+    background: #fff;
+    border-radius: var(--radius-md);
+    font-family: 'SF Mono', Menlo, monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reassure {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #f0fafa;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--color-text-sub);
+    display: flex;
+    gap: 8px;
+  }
+  .reassure::before { content: "💡"; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <span class="site-logo">ゴーヤレンタカー</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="progress">
+    <div class="progress-meta">
+      <div class="progress-step">STEP <strong id="stepNum">1</strong>/ 3</div>
+      <div class="progress-percent" id="stepPercent">33%</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:33%"></div></div>
+  </div>
+
+  <!-- ステップ1: 予約内容 -->
+  <section class="step active" data-step="1">
+    <h1 class="page-title">予約内容</h1>
+    <p class="page-subtitle">日程・車種・オプションをまとめて選択できます</p>
+
+    <div class="summary-bar">
+      <div>
+        <div class="label">合計（税・基本補償込）</div>
+        <div class="price" id="totalPrice">¥12,800</div>
+      </div>
+      <div class="nights" id="nightsLabel">3日間レンタル</div>
+    </div>
+
+    <!-- 日程 -->
+    <div class="section">
+      <h2 class="section-title"><span class="icon">📅</span>ご利用日程</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">出発日時<span class="required">必須</span></label>
+          <input type="datetime-local" class="field-input" value="2026-05-10T10:00">
+        </div>
+        <div class="field">
+          <label class="field-label">返却日時<span class="required">必須</span></label>
+          <input type="datetime-local" class="field-input" value="2026-05-13T10:00">
+        </div>
+      </div>
+    </div>
+
+    <!-- 人数 -->
+    <div class="section">
+      <h2 class="section-title"><span class="icon">👥</span>ご利用人数</h2>
+      <div class="field-grid three">
+        <div class="field">
+          <label class="field-label">大人</label>
+          <select class="field-select">
+            <option>1名</option><option selected>2名</option><option>3名</option><option>4名</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">子供</label>
+          <select class="field-select">
+            <option selected>0名</option><option>1名</option><option>2名</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">幼児</label>
+          <select class="field-select">
+            <option selected>0名</option><option>1名</option><option>2名</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 車種選択 -->
+    <div class="section">
+      <h2 class="section-title"><span class="icon">🚗</span>車種クラス</h2>
+      <p class="section-hint">3日間の総額（税・基本補償込）を表示しています</p>
+      <div class="card-options">
+        <label class="card-option">
+          <input type="radio" name="car" checked>
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">コンパクトA / ヴィッツ等</span>
+            <span class="card-price">¥12,800<small>/3日</small></span>
+          </div>
+          <div class="card-desc">定員4名・荷物2個・燃費◎・ETC標準</div>
+        </label>
+        <label class="card-option">
+          <input type="radio" name="car">
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">スタンダード / カローラ等</span>
+            <span class="card-price">¥16,500<small>/3日</small></span>
+          </div>
+          <div class="card-desc">定員5名・荷物3個・長距離も快適</div>
+        </label>
+        <label class="card-option">
+          <input type="radio" name="car">
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">ミニバン / シエンタ等</span>
+            <span class="card-price">¥21,000<small>/3日</small></span>
+          </div>
+          <div class="card-desc">定員7名・大荷物OK・家族旅行に最適</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- オプション -->
+    <div class="section">
+      <h2 class="section-title"><span class="icon">✨</span>オプション</h2>
+      <p class="section-hint">必要なものだけ選択してください（任意）</p>
+      <div class="checkbox-options">
+        <label class="check-option">
+          <input type="checkbox">
+          <span class="check-name">チャイルドシート</span>
+          <span class="check-price">+¥1,500</span>
+        </label>
+        <label class="check-option">
+          <input type="checkbox" checked>
+          <span class="check-name">安心フルカバー補償</span>
+          <span class="check-price">+¥2,200</span>
+        </label>
+        <label class="check-option">
+          <input type="checkbox">
+          <span class="check-name">Wi-Fiルーター</span>
+          <span class="check-price">+¥1,800</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 送迎 -->
+    <div class="section">
+      <h2 class="section-title"><span class="icon">🚐</span>送迎方法</h2>
+      <div class="card-options">
+        <label class="card-option">
+          <input type="radio" name="pickup" checked>
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">那覇空港 無料送迎</span>
+            <span class="card-price">無料</span>
+          </div>
+          <div class="card-desc">空港到着後にお電話ください・所要約10分</div>
+        </label>
+        <label class="card-option">
+          <input type="radio" name="pickup">
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">ゆいレール赤嶺駅 無料送迎</span>
+            <span class="card-price">無料</span>
+          </div>
+          <div class="card-desc">赤嶺駅2番出口から徒歩1分</div>
+        </label>
+        <label class="card-option">
+          <input type="radio" name="pickup">
+          <div class="card-head">
+            <span class="radio-dot"></span>
+            <span class="card-name">店舗へ直接来店</span>
+            <span class="card-price">—</span>
+          </div>
+          <div class="card-desc">那覇市赤嶺X-X-X（駐車場あり）</div>
+        </label>
+      </div>
+      <div class="reassure">送迎は予約時間の前後30分以内であれば調整可能です</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-text" disabled style="visibility:hidden"></button>
+      <button class="btn btn-primary" onclick="goStep(2)">次へ進む →</button>
+    </div>
+  </section>
+
+  <!-- ステップ2: お客様情報 -->
+  <section class="step" data-step="2">
+    <h1 class="page-title">お客様情報</h1>
+    <p class="page-subtitle">予約確定のための情報を入力してください</p>
+
+    <div class="section">
+      <h2 class="section-title"><span class="icon">👤</span>代表者情報</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">お名前<span class="required">必須</span></label>
+          <input type="text" class="field-input" placeholder="山田 太郎">
+        </div>
+        <div class="field">
+          <label class="field-label">フリガナ<span class="required">必須</span></label>
+          <input type="text" class="field-input" placeholder="ヤマダ タロウ">
+        </div>
+        <div class="field">
+          <label class="field-label">電話番号<span class="required">必須</span></label>
+          <input type="tel" class="field-input" placeholder="090-1234-5678">
+        </div>
+        <div class="field">
+          <label class="field-label">メールアドレス<span class="required">必須</span></label>
+          <input type="email" class="field-input" placeholder="example@mail.com">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><span class="icon">🪪</span>運転免許情報</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">免許の種類<span class="required">必須</span></label>
+          <select class="field-select">
+            <option>普通自動車免許</option>
+            <option>国際運転免許証</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">運転者の人数</label>
+          <select class="field-select">
+            <option selected>1名</option><option>2名</option>
+          </select>
+        </div>
+      </div>
+      <div class="reassure">当日は運転される全員の免許証ご提示が必要です</div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><span class="icon">💬</span>ご連絡事項<span style="font-size:11px;color:var(--color-text-sub);font-weight:400;margin-left:4px">任意</span></h2>
+      <div class="field">
+        <textarea class="field-input" style="height:96px;padding:12px 14px;resize:vertical;font-family:inherit" placeholder="航空便番号、ご要望などあればご記入ください"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-text" onclick="goStep(1)">← 戻る</button>
+      <button class="btn btn-primary" onclick="goStep(3)">確認画面へ →</button>
+    </div>
+  </section>
+
+  <!-- ステップ3: 確認 -->
+  <section class="step" data-step="3">
+    <h1 class="page-title">予約内容の確認</h1>
+    <p class="page-subtitle">内容をご確認の上、予約を確定してください</p>
+
+    <div class="summary-bar">
+      <div>
+        <div class="label">お支払い合計</div>
+        <div class="price">¥15,000<small>(税・補償込)</small></div>
+      </div>
+      <div class="nights">3日間レンタル</div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><span class="icon">📋</span>予約内容</h2>
+      <div class="review-list">
+        <div class="review-row"><span class="key">出発</span><span class="val">2026/5/10 10:00</span></div>
+        <div class="review-row"><span class="key">返却</span><span class="val">2026/5/13 10:00</span></div>
+        <div class="review-row"><span class="key">車種</span><span class="val">コンパクトA</span></div>
+        <div class="review-row"><span class="key">人数</span><span class="val">大人2名</span></div>
+        <div class="review-row"><span class="key">送迎</span><span class="val">那覇空港 無料送迎</span></div>
+        <div class="review-row"><span class="key">オプション</span><span class="val">安心フルカバー補償</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><span class="icon">👤</span>お客様情報</h2>
+      <div class="review-list">
+        <div class="review-row"><span class="key">お名前</span><span class="val">山田 太郎</span></div>
+        <div class="review-row"><span class="key">電話番号</span><span class="val">090-1234-5678</span></div>
+        <div class="review-row"><span class="key">メール</span><span class="val">example@mail.com</span></div>
+      </div>
+    </div>
+
+    <div class="reassure">予約確定後、ご入力のメールアドレスに確認メールをお送りします</div>
+
+    <div class="actions">
+      <button class="btn btn-text" onclick="goStep(2)">← 戻る</button>
+      <button class="btn btn-primary" onclick="goStep(4)">予約を確定する →</button>
+    </div>
+  </section>
+
+  <!-- 完了 -->
+  <section class="step" data-step="4">
+    <div class="complete">
+      <div class="complete-icon">✓</div>
+      <h1 class="complete-title">ご予約ありがとうございます</h1>
+      <p class="complete-sub">確認メールをお送りしました</p>
+      <div class="complete-code">予約番号: GR-26050801</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function goStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`.step[data-step="${n}"]`);
+    if (target) target.classList.add('active');
+
+    const total = 3;
+    const display = Math.min(n, total);
+    document.getElementById('stepNum').textContent = display;
+    const pct = n >= 4 ? 100 : Math.round((n / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('stepPercent').textContent = pct + '%';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

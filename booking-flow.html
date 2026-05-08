@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ご予約 - ゴーヤレンタカー</title>
+<style>
+  :root {
+    --color-primary: #00a3a1;
+    --color-primary-dark: #008785;
+    --color-accent: #ff6b5b;
+    --color-text: #1a2b33;
+    --color-text-sub: #5c6b73;
+    --color-border: #e5ebee;
+    --color-bg: #f7f9fa;
+    --color-bg-card: #ffffff;
+    --price-low-bg: #e6f7e6;
+    --price-low-text: #1f7a3a;
+    --price-mid-bg: #fff8e1;
+    --price-mid-text: #8a6500;
+    --price-high-bg: #fde8e3;
+    --price-high-text: #b3422c;
+    --price-full-bg: #f0f0f0;
+    --price-full-text: #a0a0a0;
+    --shadow-sm: 0 1px 3px rgba(20, 50, 70, 0.06);
+    --shadow-md: 0 4px 16px rgba(20, 50, 70, 0.08);
+    --shadow-lg: 0 12px 40px rgba(20, 50, 70, 0.18);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--color-text);
+    background: var(--color-bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Header ===== */
+  .site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .site-header-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .site-logo {
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 17px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+  .site-logo::before { content: "🌺"; margin-right: 6px; }
+  .site-tel { font-size: 12px; color: var(--color-text-sub); text-decoration: none; }
+  .site-tel strong { color: var(--color-text); font-size: 14px; }
+
+  /* ===== Container ===== */
+  .container { max-width: 880px; margin: 0 auto; padding: 24px 20px 100px; }
+
+  /* ===== Views ===== */
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== Breadcrumb ===== */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--color-text-sub);
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .breadcrumb button {
+    color: var(--color-primary); background: none; border: none; cursor: pointer;
+    font-size: 12px; font-family: inherit; padding: 0;
+  }
+  .breadcrumb .sep { opacity: 0.4; }
+
+  /* ===== Page title ===== */
+  .page-title { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .page-subtitle { color: var(--color-text-sub); font-size: 14px; margin-bottom: 24px; }
+
+  /* ===== TOP: Hero & dual entry ===== */
+  .hero {
+    background: linear-gradient(135deg, #00a3a1 0%, #00c5c2 100%);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    color: #fff;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -20px; bottom: -20px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; padding: 4px 10px;
+    background: rgba(255,255,255,0.25); border-radius: 999px; margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+  .hero-title { font-size: 24px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+  .hero-sub { font-size: 13px; opacity: 0.95; }
+
+  .entry-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .entry-grid { grid-template-columns: 1fr; } }
+
+  .entry-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 22px 22px 24px;
+    box-shadow: var(--shadow-sm);
+    border: 2px solid transparent;
+    transition: all .2s;
+  }
+  .entry-card.primary { border-color: var(--color-primary); }
+  .entry-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+  }
+  .entry-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    background: rgba(0, 163, 161, 0.12);
+  }
+  .entry-card.secondary .entry-icon { background: rgba(255, 107, 91, 0.12); }
+  .entry-title { font-size: 17px; font-weight: 700; }
+  .entry-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    background: var(--color-primary); color: #fff; margin-left: 6px;
+  }
+  .entry-card.secondary .entry-tag { background: var(--color-accent); }
+  .entry-desc { font-size: 13px; color: var(--color-text-sub); margin-bottom: 16px; min-height: 40px; }
+
+  /* ===== Field forms ===== */
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-grid.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 540px) {
+    .field-grid, .field-grid.three { grid-template-columns: 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 12px; color: var(--color-text-sub); font-weight: 500; }
+  .field-label .req { color: var(--color-accent); margin-left: 4px; font-size: 10px; }
+  .field-input, .field-select {
+    height: 46px; padding: 0 12px;
+    border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+    font-size: 14px; background: #fff; color: var(--color-text);
+    appearance: none; -webkit-appearance: none; font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field-input:focus, .field-select:focus {
+    outline: none; border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 163, 161, 0.12);
+  }
+  .field-select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3e%3cpath fill='%235c6b73' d='M6 8L0 0h12z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    height: 50px; padding: 0 24px; border-radius: 25px;
+    font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+    transition: all .15s; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary {
+    background: var(--color-primary); color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 163, 161, 0.3);
+  }
+  .btn-primary:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #c0d4d4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-outline {
+    background: #fff; color: var(--color-primary);
+    border: 1.5px solid var(--color-primary);
+  }
+  .btn-outline:hover { background: #f0fafa; }
+  .btn-text { background: transparent; color: var(--color-text-sub); padding: 0 8px; }
+  .btn-text:hover { color: var(--color-text); }
+  .btn-block { width: 100%; }
+
+  /* ===== Class switcher / chips ===== */
+  .class-switcher {
+    background: #fff; border-radius: var(--radius-lg);
+    padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .class-switcher-label { font-size: 11px; color: var(--color-text-sub); margin-bottom: 8px; font-weight: 500; }
+  .class-tabs {
+    display: flex; gap: 6px; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+  }
+  .class-tabs::-webkit-scrollbar { display: none; }
+  .class-tab {
+    padding: 8px 14px; border: 1.5px solid var(--color-border);
+    background: #fff; border-radius: 999px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    white-space: nowrap; transition: all .15s; color: var(--color-text);
+    font-family: inherit;
+  }
+  .class-tab.active {
+    background: var(--color-primary); border-color: var(--color-primary); color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 163, 161, 0.25);
+  }
+
+  /* ===== Summary bar ===== */
+  .summary-bar {
+    background: linear-gradient(135deg, #00a3a1 0%, #007a78 100%);
+    color: #fff; border-radius: var(--radius-lg);
+    padding: 14px 18px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: var(--shadow-md); flex-wrap: wrap; gap: 10px;
+  }
+  .summary-bar .label { font-size: 11px; opacity: 0.85; margin-bottom: 2px; }
+  .summary-bar .price { font-size: 22px; font-weight: 700; }
+  .summary-bar .price small { font-size: 11px; font-weight: 500; opacity: 0.9; margin-left: 4px; }
+  .summary-bar .sub { font-size: 12px; opacity: 0.95; margin-top: 2px; }
+
+  /* ===== Booking summary header (compact) ===== */
+  .booking-summary {
+    background: #fff; border-radius: var(--radius-md);
+    padding: 12px 14px; margin-bottom: 14px;
+    box-shadow: var(--shadow-sm); display: flex;
+    align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .booking-summary .summary-item { font-size: 13px; }
+  .booking-summary .key { color: var(--color-text-sub); font-size: 11px; display: block; }
+  .booking-summary .val { font-weight: 600; }
+  .booking-summary .edit { color: var(--color-primary); font-size: 12px; background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; }
+
+  /* ===== Calendar ===== */
+  .calendar-card {
+    background: #fff; border-radius: var(--radius-lg);
+    padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+  }
+  .month-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .month-title { font-size: 17px; font-weight: 700; }
+  .month-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--color-border); background: #fff;
+    cursor: pointer; font-size: 14px; color: var(--color-text);
+    transition: all .15s;
+  }
+  .month-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+  .weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--color-text-sub); padding: 5px 0; }
+  .weekday.sun { color: var(--color-accent); }
+  .weekday.sat { color: #2196d6; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .day {
+    aspect-ratio: 1 / 1.1; border-radius: var(--radius-sm);
+    border: 1.5px solid transparent; background: var(--color-bg);
+    cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 4px 2px;
+    transition: all .15s; font-family: inherit; color: var(--color-text);
+    position: relative; overflow: hidden;
+  }
+  .day:hover:not(.disabled):not(.full) {
+    transform: translateY(-1px); box-shadow: var(--shadow-sm);
+    border-color: var(--color-primary);
+  }
+  .day-num { font-size: 13px; font-weight: 600; line-height: 1.1; }
+  .day-price { font-size: 11px; font-weight: 700; margin-top: 2px; line-height: 1; }
+  .day.empty { background: transparent; cursor: default; pointer-events: none; }
+  .day.disabled { background: #fafafa; color: #c0c0c0; cursor: not-allowed; }
+  .day.disabled .day-price { display: none; }
+  .day.low { background: var(--price-low-bg); color: var(--price-low-text); }
+  .day.low .day-price { color: var(--price-low-text); }
+  .day.mid { background: var(--price-mid-bg); color: var(--price-mid-text); }
+  .day.mid .day-price { color: var(--price-mid-text); }
+  .day.high { background: var(--price-high-bg); color: var(--price-high-text); }
+  .day.high .day-price { color: var(--price-high-text); }
+  .day.full { background: var(--price-full-bg); color: var(--price-full-text); cursor: not-allowed; }
+  .day.full .day-price { display: none; }
+  .day.full::after { content: "満車"; font-size: 10px; font-weight: 600; margin-top: 2px; }
+  .day.today { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(0, 163, 161, 0.15); }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; background: #fff;
+    border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+    margin-bottom: 14px; font-size: 12px; color: var(--color-text-sub);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+  .legend-dot.low { background: var(--price-low-bg); }
+  .legend-dot.mid { background: var(--price-mid-bg); }
+  .legend-dot.high { background: var(--price-high-bg); }
+  .legend-dot.full { background: var(--price-full-bg); }
+
+  /* ===== Section card ===== */
+  .section {
+    background: #fff; border-radius: var(--radius-lg);
+    padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .section-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: rgba(0, 163, 161, 0.1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .section-hint { font-size: 12px; color: var(--color-text-sub); margin-bottom: 14px; }
+
+  /* ===== Card options (radio) ===== */
+  .card-options { display: flex; flex-direction: column; gap: 8px; }
+  .card-option {
+    display: block; cursor: pointer;
+    border: 1.5px solid var(--color-border); border-radius: var(--radius-md);
+    padding: 14px 16px; background: #fff;
+    transition: all .15s; position: relative;
+  }
+  .card-option:hover { border-color: #b8d6d4; }
+  .card-option input { position: absolute; opacity: 0; pointer-events: none; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .radio-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid #cdd5d9; flex-shrink: 0; position: relative;
+    transition: all .15s;
+  }
+  .card-name { font-weight: 600; font-size: 14px; flex: 1; }
+  .card-price { font-weight: 700; color: var(--color-primary); font-size: 14px; white-space: nowrap; }
+  .card-price small { color: var(--color-text-sub); font-weight: 500; font-size: 11px; margin-left: 2px; }
+  .card-desc { font-size: 12px; color: var(--color-text-sub); padding-left: 28px; }
+  .card-option:has(input:checked) {
+    border-color: var(--color-primary); background: #f0fafa;
+    box-shadow: 0 0 0 3px rgba(0, 163, 161, 0.08);
+  }
+  .card-option:has(input:checked) .radio-dot {
+    border-color: var(--color-primary); background: var(--color-primary);
+  }
+  .card-option:has(input:checked) .radio-dot::after {
+    content: ""; position: absolute; inset: 3px;
+    border-radius: 50%; background: #fff;
+  }
+
+  /* ===== Checkbox options ===== */
+  .check-options { display: flex; flex-direction: column; gap: 8px; }
+  .check-option {
+    display: flex; align-items: center; gap: 10px;
+    border: 1.5px solid var(--color-border); border-radius: var(--radius-md);
+    padding: 12px 14px; cursor: pointer; background: #fff; transition: all .15s;
+  }
+  .check-option:hover { border-color: #b8d6d4; }
+  .check-option input {
+    width: 18px; height: 18px; accent-color: var(--color-primary);
+    flex-shrink: 0;
+  }
+  .check-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .check-price { font-size: 13px; color: var(--color-text-sub); white-space: nowrap; }
+  .check-option:has(input:checked) { border-color: var(--color-primary); background: #f0fafa; }
+
+  /* ===== Result list ===== */
+  .result-list { display: flex; flex-direction: column; gap: 10px; }
+  .result-item {
+    background: #fff; border-radius: var(--radius-md);
+    padding: 14px 16px; box-shadow: var(--shadow-sm);
+    border: 1.5px solid transparent;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all .15s;
+  }
+  .result-item:hover { border-color: #b8d6d4; transform: translateY(-1px); }
+  .result-emoji {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: #f0fafa; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+  }
+  .result-main { flex: 1; min-width: 0; }
+  .result-name { font-size: 15px; font-weight: 700; }
+  .result-meta { font-size: 12px; color: var(--color-text-sub); margin-top: 2px; }
+  .result-price-block { text-align: right; flex-shrink: 0; }
+  .result-total { font-size: 17px; font-weight: 700; color: var(--color-primary); }
+  .result-perday { font-size: 11px; color: var(--color-text-sub); }
+  .result-stock { font-size: 11px; color: var(--color-accent); margin-top: 2px; font-weight: 600; }
+  @media (max-width: 480px) {
+    .result-emoji { width: 44px; height: 44px; font-size: 22px; }
+    .result-name { font-size: 14px; }
+    .result-total { font-size: 15px; }
+  }
+
+  /* ===== Step progress ===== */
+  .progress { margin-bottom: 24px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-step { font-size: 12px; color: var(--color-text-sub); letter-spacing: 0.04em; }
+  .progress-step strong { color: var(--color-primary); font-size: 15px; margin-right: 2px; }
+  .progress-percent { font-size: 11px; color: var(--color-text-sub); }
+  .progress-bar { height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--color-primary) 0%, #4dd0c8 100%);
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ===== Actions ===== */
+  .actions {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; margin-top: 20px;
+  }
+
+  /* ===== Reassure tip ===== */
+  .reassure {
+    margin-top: 12px; padding: 12px 14px;
+    background: #f0fafa; border-radius: var(--radius-sm);
+    font-size: 12px; color: var(--color-text-sub);
+    display: flex; gap: 8px;
+  }
+  .reassure::before { content: "💡"; flex-shrink: 0; }
+
+  /* ===== Review (confirm step) ===== */
+  .review-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--color-border);
+    font-size: 13px;
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-row .key { color: var(--color-text-sub); }
+  .review-row .val { font-weight: 600; text-align: right; }
+
+  /* ===== Complete ===== */
+  .complete { text-align: center; padding: 60px 20px; }
+  .complete-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--color-primary); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 36px; margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0, 163, 161, 0.3);
+  }
+  .complete-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .complete-sub { color: var(--color-text-sub); font-size: 13px; }
+  .complete-code {
+    display: inline-block; margin-top: 20px;
+    padding: 10px 20px; background: #fff;
+    border-radius: var(--radius-md);
+    font-family: 'SF Mono', Menlo, monospace;
+    font-size: 17px; font-weight: 700; letter-spacing: 0.1em;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(20, 30, 40, 0.45); z-index: 100;
+    align-items: flex-end; justify-content: center;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.active { display: flex; animation: fadeIn .2s; }
+  .modal {
+    background: #fff; width: 100%; max-width: 460px;
+    border-radius: 24px 24px 0 0; padding: 22px 20px 24px;
+    animation: slideUp .25s cubic-bezier(.4,0,.2,1);
+    box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+  @media (min-width: 540px) {
+    .modal-backdrop { align-items: center; }
+    .modal { border-radius: 24px; }
+  }
+  .modal-handle {
+    width: 36px; height: 4px; background: #d8dde0;
+    border-radius: 2px; margin: 0 auto 12px;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--color-text-sub); text-align: center; margin-bottom: 16px; }
+  .nights-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .night-btn {
+    aspect-ratio: 1 / 1; border: 1.5px solid var(--color-border);
+    background: #fff; border-radius: var(--radius-md);
+    cursor: pointer; font-family: inherit; color: var(--color-text);
+    transition: all .15s; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .night-btn.active {
+    border-color: var(--color-primary); background: #f0fafa;
+    box-shadow: 0 0 0 2px rgba(0, 163, 161, 0.12);
+  }
+  .night-btn .num { font-size: 18px; font-weight: 700; color: var(--color-text); }
+  .night-btn .lbl { font-size: 10px; color: var(--color-text-sub); }
+  .night-btn.active .num { color: var(--color-primary); }
+  .total-box {
+    background: #f0fafa; border-radius: var(--radius-md);
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .total-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; color: var(--color-text-sub); margin-bottom: 3px;
+  }
+  .total-row.main {
+    font-size: 13px; color: var(--color-text); font-weight: 600;
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid #d6e8e7;
+  }
+  .total-row .price { font-size: 20px; font-weight: 700; color: var(--color-primary); }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 540px) {
+    .day-price { font-size: 10px; letter-spacing: -0.02em; }
+    .day-num { font-size: 12px; }
+    .calendar-card { padding: 14px 8px; }
+    .day { aspect-ratio: 1 / 1.2; padding: 4px 1px; }
+    .page-title { font-size: 22px; }
+    .hero { padding: 24px 20px; }
+    .hero-title { font-size: 20px; }
+  }
+  @media (max-width: 380px) {
+    .day-price { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <button class="site-logo" onclick="goHome()">ゴーヤレンタカー</button>
+    <a href="tel:0988406584" class="site-tel">電話で予約 <strong>098-840-6584</strong></a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ============================== -->
+  <!-- VIEW: TOP                       -->
+  <!-- ============================== -->
+  <section class="view view-top active">
+    <div class="hero">
+      <span class="hero-tag">沖縄本島・那覇空港から無料送迎</span>
+      <h1 class="hero-title">沖縄でレンタカーを予約</h1>
+      <div class="hero-sub">ご都合に合わせて、2つの探し方からお選びいただけます</div>
+    </div>
+
+    <div class="entry-grid">
+      <!-- 日程で探す（メイン） -->
+      <div class="entry-card primary">
+        <div class="entry-head">
+          <div class="entry-icon">📅</div>
+          <div class="entry-title">日程で探す<span class="entry-tag">かんたん</span></div>
+        </div>
+        <div class="entry-desc">日程が決まっている方におすすめ。空き車両を一覧で確認できます。</div>
+
+        <div class="field-grid" style="margin-bottom:10px">
+          <div class="field">
+            <label class="field-label">出発日時<span class="req">必須</span></label>
+            <input type="datetime-local" class="field-input" id="topStart" value="2026-05-10T10:00">
+          </div>
+          <div class="field">
+            <label class="field-label">返却日時<span class="req">必須</span></label>
+            <input type="datetime-local" class="field-input" id="topEnd" value="2026-05-13T10:00">
+          </div>
+        </div>
+        <div class="field-grid three" style="margin-bottom:14px">
+          <div class="field">
+            <label class="field-label">大人</label>
+            <select class="field-select" id="topAdult">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">子供</label>
+            <select class="field-select" id="topChild">
+              <option selected>0</option><option>1</option><option>2</option><option>3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">幼児</label>
+            <select class="field-select" id="topInfant">
+              <option selected>0</option><option>1</option><option>2</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="searchByDate()">空き車両を検索する →</button>
+      </div>
+
+      <!-- 安い日で探す（サブ） -->
+      <div class="entry-card secondary">
+        <div class="entry-head">
+          <div class="entry-icon">💰</div>
+          <div class="entry-title">安い日で探す<span class="entry-tag">お得</span></div>
+        </div>
+        <div class="entry-desc">日程に余裕がある方向け。車種を選び、料金カレンダーから最安日を確認できます。</div>
+        <button class="btn btn-outline btn-block" onclick="showView('carSelect')">車種を選んで進む →</button>
+        <div style="font-size:11px;color:var(--color-text-sub);margin-top:10px;text-align:center">
+          軽 ¥3,200/日〜 / コンパクト ¥3,900/日〜
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;text-align:center;font-size:12px;color:var(--color-text-sub)">
+      🌺 全車にカーナビ・ETC・チャイルドシート対応・禁煙
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- VIEW: 日程→検索結果              -->
+  <!-- ============================== -->
+  <section class="view view-search-results">
+    <div class="breadcrumb">
+      <button onclick="goHome()">トップ</button>
+      <span class="sep">›</span>
+      <span>検索結果</span>
+    </div>
+    <h1 class="page-title">空き車両一覧</h1>
+    <p class="page-subtitle"><span id="searchPeriodLabel">2026/5/10 10:00 〜 5/13 10:00 (3日間)</span></p>
+
+    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div style="font-size:13px;color:var(--color-text-sub)" id="resultCountLabel">5車種が空車</div>
+      <button class="btn btn-text" style="height:36px;font-size:12px" onclick="showView('top')">← 条件を変更</button>
+    </div>
+
+    <div class="result-list" id="resultList"></div>
+
+    <div style="margin-top:20px;padding:14px;background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);font-size:13px;text-align:center">
+      💡 別の日付で安く借りたい方は <button class="btn-text" style="color:var(--color-primary);font-weight:600;background:none;border:none;cursor:pointer;font-size:13px;padding:0" onclick="showView('carSelect')">料金カレンダーを見る →</button>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- VIEW: 車種選択 (price-first)    -->
+  <!-- ============================== -->
+  <section class="view view-car-select">
+    <div class="breadcrumb">
+      <button onclick="goHome()">トップ</button>
+      <span class="sep">›</span>
+      <span>安い日で探す</span>
+    </div>
+    <h1 class="page-title">まず車種を選んでください</h1>
+    <p class="page-subtitle">選んだ車種の料金カレンダーで、安い日を確認できます</p>
+
+    <div class="result-list" id="carClassList"></div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- VIEW: 料金カレンダー (price-first) -->
+  <!-- ============================== -->
+  <section class="view view-calendar">
+    <div class="breadcrumb">
+      <button onclick="goHome()">トップ</button>
+      <span class="sep">›</span>
+      <button onclick="showView('carSelect')">車種選択</button>
+      <span class="sep">›</span>
+      <span>料金カレンダー</span>
+    </div>
+    <h1 class="page-title">料金カレンダー</h1>
+    <p class="page-subtitle"><span id="calendarClassLabel">コンパクトA</span> の日別料金と空き状況</p>
+
+    <div class="class-switcher">
+      <div class="class-switcher-label">車種を切り替え</div>
+      <div class="class-tabs" id="calendarClassTabs"></div>
+    </div>
+
+    <div class="summary-bar">
+      <div>
+        <div class="label">今月の最安料金（1日あたり）</div>
+        <div class="price" id="minPrice">¥4,200<small>/日</small></div>
+        <div class="sub" id="minDates">最安日を読み込み中</div>
+      </div>
+    </div>
+
+    <div class="calendar-card">
+      <div class="month-nav">
+        <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="month-title" id="monthTitle">2026年 5月</div>
+        <button class="month-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="weekdays">
+        <div class="weekday sun">日</div><div class="weekday">月</div><div class="weekday">火</div>
+        <div class="weekday">水</div><div class="weekday">木</div><div class="weekday">金</div>
+        <div class="weekday sat">土</div>
+      </div>
+      <div class="days" id="daysGrid"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot low"></span>お得</div>
+      <div class="legend-item"><span class="legend-dot mid"></span>標準</div>
+      <div class="legend-item"><span class="legend-dot high"></span>繁忙</div>
+      <div class="legend-item"><span class="legend-dot full"></span>満車</div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- VIEW: 予約フォーム               -->
+  <!-- ============================== -->
+  <section class="view view-booking">
+    <div class="progress">
+      <div class="progress-meta">
+        <div class="progress-step">STEP <strong id="bookingStepNum">1</strong>/ 3</div>
+        <div class="progress-percent" id="bookingPercent">33%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="bookingFill" style="width:33%"></div></div>
+    </div>
+
+    <!-- Booking summary header (always visible) -->
+    <div class="booking-summary" id="bookingSummary"></div>
+
+    <!-- Step 1: 予約内容 -->
+    <div class="booking-step booking-step-1">
+      <h1 class="page-title">予約内容</h1>
+      <p class="page-subtitle">人数・オプション・送迎方法を選択してください</p>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">👥</span>ご利用人数</h2>
+        <div class="field-grid three">
+          <div class="field">
+            <label class="field-label">大人</label>
+            <select class="field-select" id="bAdult">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">子供</label>
+            <select class="field-select" id="bChild">
+              <option selected>0</option><option>1</option><option>2</option><option>3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">幼児</label>
+            <select class="field-select" id="bInfant">
+              <option selected>0</option><option>1</option><option>2</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">✨</span>オプション</h2>
+        <p class="section-hint">必要なものだけお選びください（任意）</p>
+        <div class="check-options">
+          <label class="check-option">
+            <input type="checkbox" data-opt="childseat" data-price="1500" onchange="recalcTotal()">
+            <span class="check-name">チャイルドシート</span>
+            <span class="check-price">+¥1,500</span>
+          </label>
+          <label class="check-option">
+            <input type="checkbox" data-opt="insurance" data-price="2200" checked onchange="recalcTotal()">
+            <span class="check-name">安心フルカバー補償</span>
+            <span class="check-price">+¥2,200</span>
+          </label>
+          <label class="check-option">
+            <input type="checkbox" data-opt="wifi" data-price="1800" onchange="recalcTotal()">
+            <span class="check-name">Wi-Fiルーター</span>
+            <span class="check-price">+¥1,800</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">🚐</span>送迎方法</h2>
+        <div class="card-options">
+          <label class="card-option">
+            <input type="radio" name="pickup" value="airport" checked>
+            <div class="card-head">
+              <span class="radio-dot"></span>
+              <span class="card-name">那覇空港 無料送迎</span>
+              <span class="card-price">無料</span>
+            </div>
+            <div class="card-desc">到着後にお電話ください・所要約10分</div>
+          </label>
+          <label class="card-option">
+            <input type="radio" name="pickup" value="station">
+            <div class="card-head">
+              <span class="radio-dot"></span>
+              <span class="card-name">ゆいレール赤嶺駅 無料送迎</span>
+              <span class="card-price">無料</span>
+            </div>
+            <div class="card-desc">赤嶺駅2番出口から徒歩1分</div>
+          </label>
+          <label class="card-option">
+            <input type="radio" name="pickup" value="store">
+            <div class="card-head">
+              <span class="radio-dot"></span>
+              <span class="card-name">店舗へ直接来店</span>
+              <span class="card-price">—</span>
+            </div>
+            <div class="card-desc">那覇市赤嶺X-X-X（駐車場あり）</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-text" onclick="backFromStep1()">← 日程・車種を変更</button>
+        <button class="btn btn-primary" onclick="goBookingStep(2)">次へ進む →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: お客様情報 -->
+    <div class="booking-step booking-step-2" style="display:none">
+      <h1 class="page-title">お客様情報</h1>
+      <p class="page-subtitle">予約確定のための情報を入力してください</p>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">👤</span>代表者情報</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label">お名前<span class="req">必須</span></label>
+            <input type="text" class="field-input" id="custName" placeholder="山田 太郎">
+          </div>
+          <div class="field">
+            <label class="field-label">フリガナ<span class="req">必須</span></label>
+            <input type="text" class="field-input" id="custKana" placeholder="ヤマダ タロウ">
+          </div>
+          <div class="field">
+            <label class="field-label">電話番号<span class="req">必須</span></label>
+            <input type="tel" class="field-input" id="custTel" placeholder="090-1234-5678">
+          </div>
+          <div class="field">
+            <label class="field-label">メールアドレス<span class="req">必須</span></label>
+            <input type="email" class="field-input" id="custEmail" placeholder="example@mail.com">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">🪪</span>運転免許情報</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label">免許の種類<span class="req">必須</span></label>
+            <select class="field-select" id="custLicense">
+              <option>普通自動車免許</option>
+              <option>国際運転免許証</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">運転者の人数</label>
+            <select class="field-select" id="custDrivers">
+              <option selected>1名</option><option>2名</option>
+            </select>
+          </div>
+        </div>
+        <div class="reassure">当日は運転される全員の免許証ご提示が必要です</div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">💬</span>ご連絡事項</h2>
+        <div class="field">
+          <textarea class="field-input" id="custNote" style="height:90px;padding:10px 12px;resize:vertical;font-family:inherit" placeholder="航空便番号、ご要望などあればご記入ください（任意）"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-text" onclick="goBookingStep(1)">← 戻る</button>
+        <button class="btn btn-primary" onclick="goBookingStep(3)">確認画面へ →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: 確認 -->
+    <div class="booking-step booking-step-3" style="display:none">
+      <h1 class="page-title">予約内容の確認</h1>
+      <p class="page-subtitle">内容をご確認の上、予約を確定してください</p>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">📋</span>予約内容</h2>
+        <div id="reviewBooking"></div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title"><span class="icon">👤</span>お客様情報</h2>
+        <div id="reviewCustomer"></div>
+      </div>
+
+      <div class="reassure">予約確定後、ご入力のメールアドレスに確認メールをお送りします</div>
+
+      <div class="actions">
+        <button class="btn btn-text" onclick="goBookingStep(2)">← 戻る</button>
+        <button class="btn btn-primary" onclick="confirmBooking()">予約を確定する →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- VIEW: 完了                      -->
+  <!-- ============================== -->
+  <section class="view view-complete">
+    <div class="complete">
+      <div class="complete-icon">✓</div>
+      <h1 class="complete-title">ご予約ありがとうございます</h1>
+      <p class="complete-sub">確認メールをお送りしました</p>
+      <div class="complete-code" id="reservationCode">予約番号: GR-26050801</div>
+      <div style="margin-top:32px">
+        <button class="btn btn-outline" onclick="goHome()">トップに戻る</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 利用日数モーダル -->
+<div class="modal-backdrop" id="nightsModal" onclick="closeModalIfBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">5月3日 から借りる</div>
+    <div class="modal-sub">何日間借りますか？</div>
+    <div class="nights-grid" id="nightsGrid">
+      <button class="night-btn" data-nights="1"><span class="num">1</span><span class="lbl">日間</span></button>
+      <button class="night-btn active" data-nights="2"><span class="num">2</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="3"><span class="num">3</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="4"><span class="num">4</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="5"><span class="num">5</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="6"><span class="num">6</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="7"><span class="num">7</span><span class="lbl">日間</span></button>
+      <button class="night-btn" data-nights="custom"><span class="num">…</span><span class="lbl">その他</span></button>
+    </div>
+    <div class="total-box">
+      <div class="total-row"><span>レンタル期間</span><span id="modalPeriod">5/3 〜 5/4</span></div>
+      <div class="total-row"><span>1日あたり料金</span><span id="modalPerDay">¥4,200</span></div>
+      <div class="total-row"><span>基本補償</span><span>込</span></div>
+      <div class="total-row main"><span>合計</span><span class="price" id="modalTotal">¥8,400</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary btn-block" onclick="proceedFromCalendar()">この日程で予約に進む →</button>
+      <button class="btn btn-text" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Master state =====
+  const state = {
+    entryPath: null,           // 'date' or 'price'
+    carClass: 'compact',
+    startDate: null,           // Date
+    nights: 3,
+    people: { adult: 2, child: 0, infant: 0 },
+    options: { childseat: false, insurance: true, wifi: false },
+    pickup: 'airport',
+    customer: { name: '', kana: '', tel: '', email: '', license: '普通自動車免許', drivers: '1名', note: '' },
+    bookingStep: 1
+  };
+
+  const CLASS_DATA = {
+    compact:  { name: "コンパクトA", emoji: "🚗", base: 4200, range: [3900, 6800], passengers: 4, luggage: 2, desc: "ヴィッツ等・燃費◎" },
+    standard: { name: "スタンダード", emoji: "🚙", base: 5500, range: [4900, 8200], passengers: 5, luggage: 3, desc: "カローラ等・長距離快適" },
+    minivan:  { name: "ミニバン",     emoji: "🚐", base: 7000, range: [6300, 10500], passengers: 7, luggage: 4, desc: "シエンタ等・家族向け" },
+    kei:      { name: "軽自動車",     emoji: "🚗", base: 3500, range: [3200, 5400], passengers: 4, luggage: 1, desc: "最も経済的・小回り◎" },
+    suv:      { name: "SUV",          emoji: "🚙", base: 6500, range: [5800, 9800], passengers: 5, luggage: 3, desc: "CX-5等・走破性◎" }
+  };
+
+  const OPTION_PRICES = { childseat: 1500, insurance: 2200, wifi: 1800 };
+  const OPTION_NAMES = { childseat: "チャイルドシート", insurance: "安心フルカバー補償", wifi: "Wi-Fiルーター" };
+  const PICKUP_NAMES = { airport: "那覇空港 無料送迎", station: "赤嶺駅 無料送迎", store: "店舗来店" };
+
+  // ===== Navigation =====
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    // camelCase → kebab-case 変換でクラス名と一致させる
+    const kebab = name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    const target = document.querySelector('.view-' + kebab);
+    if (!target) {
+      console.warn('View not found:', name, '(looked for .view-' + kebab + ')');
+      return;
+    }
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (name === 'carSelect') renderCarClassList();
+    if (name === 'calendar') renderCalendar();
+    if (name === 'searchResults') renderSearchResults();
+    if (name === 'booking') {
+      renderBookingSummary();
+      goBookingStep(1);
+    }
+  }
+
+  function goHome() {
+    state.entryPath = null;
+    showView('top');
+  }
+
+  // ===== Pricing helpers =====
+  function generatePrice(carClass, year, month, day) {
+    const date = new Date(year, month, day);
+    const dow = date.getDay();
+    const data = CLASS_DATA[carClass];
+    const [low, high] = data.range;
+    const seed = (year * 100 + (month + 1) * 13 + day * 7) % 100;
+    const isFull = seed < 8 || (dow === 6 && seed < 30);
+    if (isFull) return { price: null, full: true };
+    let multiplier = 1.0;
+    if (dow === 0) multiplier = 1.5;
+    else if (dow === 6) multiplier = 1.6;
+    else if (dow === 5) multiplier = 1.2;
+    if ((month === 4 && day >= 3 && day <= 6) || (month === 7 && day >= 12 && day <= 16)) multiplier *= 1.15;
+    const price = Math.round((low + (seed / 100) * (high - low) * 0.3) * multiplier / 100) * 100;
+    return { price: Math.max(low, Math.min(high, price)), full: false };
+  }
+
+  function classifyPrice(price, carClass) {
+    const [low, high] = CLASS_DATA[carClass].range;
+    const range = high - low;
+    if (price <= low + range * 0.3) return 'low';
+    if (price <= low + range * 0.65) return 'mid';
+    return 'high';
+  }
+
+  function priceForRange(carClass, startDate, nights) {
+    let total = 0;
+    for (let i = 0; i < nights; i++) {
+      const d = new Date(startDate);
+      d.setDate(d.getDate() + i);
+      const { price, full } = generatePrice(carClass, d.getFullYear(), d.getMonth(), d.getDate());
+      if (full) return null;
+      total += price;
+    }
+    return total;
+  }
+
+  function fmtY(n) { return '¥' + n.toLocaleString(); }
+  function fmtNum(n) { return n.toLocaleString(); }
+  function fmtDate(d) { return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+  function fmtDateShort(d) { return `${d.getMonth() + 1}/${d.getDate()}`; }
+  function fmtDateTime(d) {
+    const h = d.getHours().toString().padStart(2, '0');
+    const m = d.getMinutes().toString().padStart(2, '0');
+    return `${fmtDate(d)} ${h}:${m}`;
+  }
+
+  // ===== Date-first path =====
+  function searchByDate() {
+    const start = new Date(document.getElementById('topStart').value);
+    const end = new Date(document.getElementById('topEnd').value);
+    if (isNaN(start) || isNaN(end) || end <= start) {
+      alert('日付を正しく入力してください');
+      return;
+    }
+    const ms = end - start;
+    const nights = Math.max(1, Math.ceil(ms / (24 * 60 * 60 * 1000)));
+    state.entryPath = 'date';
+    state.startDate = start;
+    state.nights = nights;
+    state.people = {
+      adult: parseInt(document.getElementById('topAdult').value, 10),
+      child: parseInt(document.getElementById('topChild').value, 10),
+      infant: parseInt(document.getElementById('topInfant').value, 10)
+    };
+    showView('searchResults');
+  }
+
+  function renderSearchResults() {
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+
+    const periodLabel = `${fmtDateTime(state.startDate)} 〜 ${state.nights}日間`;
+    document.getElementById('searchPeriodLabel').textContent = periodLabel;
+
+    let availableCount = 0;
+    Object.entries(CLASS_DATA).forEach(([key, data]) => {
+      const total = priceForRange(key, state.startDate, state.nights);
+      if (total === null) return;
+      availableCount++;
+
+      const item = document.createElement('div');
+      item.className = 'result-item';
+      item.onclick = () => {
+        state.carClass = key;
+        showView('booking');
+      };
+
+      const stockText = (Math.random() < 0.3) ? `<div class="result-stock">残りわずか</div>` : '';
+
+      item.innerHTML = `
+        <div class="result-emoji">${data.emoji}</div>
+        <div class="result-main">
+          <div class="result-name">${data.name}</div>
+          <div class="result-meta">定員${data.passengers}名・荷物${data.luggage}個・${data.desc}</div>
+        </div>
+        <div class="result-price-block">
+          <div class="result-total">${fmtY(total)}</div>
+          <div class="result-perday">${state.nights}日間総額</div>
+          ${stockText}
+        </div>
+      `;
+      list.appendChild(item);
+    });
+    document.getElementById('resultCountLabel').textContent = `${availableCount}車種が空車`;
+  }
+
+  // ===== Price-first path =====
+  function renderCarClassList() {
+    const list = document.getElementById('carClassList');
+    list.innerHTML = '';
+    Object.entries(CLASS_DATA).forEach(([key, data]) => {
+      const item = document.createElement('div');
+      item.className = 'result-item';
+      item.onclick = () => {
+        state.carClass = key;
+        showView('calendar');
+      };
+      item.innerHTML = `
+        <div class="result-emoji">${data.emoji}</div>
+        <div class="result-main">
+          <div class="result-name">${data.name}</div>
+          <div class="result-meta">定員${data.passengers}名・荷物${data.luggage}個・${data.desc}</div>
+        </div>
+        <div class="result-price-block">
+          <div class="result-total">${fmtY(data.range[0])}〜</div>
+          <div class="result-perday">1日あたり</div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  // ===== Calendar =====
+  let currentMonth = new Date(2026, 4, 1);
+
+  function renderCalendarTabs() {
+    const tabs = document.getElementById('calendarClassTabs');
+    tabs.innerHTML = '';
+    Object.entries(CLASS_DATA).forEach(([key, data]) => {
+      const btn = document.createElement('button');
+      btn.className = 'class-tab' + (key === state.carClass ? ' active' : '');
+      btn.dataset.class = key;
+      btn.textContent = data.name;
+      btn.onclick = () => {
+        state.carClass = key;
+        document.querySelectorAll('#calendarClassTabs .class-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('calendarClassLabel').textContent = data.name;
+        renderCalendar();
+      };
+      tabs.appendChild(btn);
+    });
+    document.getElementById('calendarClassLabel').textContent = CLASS_DATA[state.carClass].name;
+  }
+
+  function renderCalendar() {
+    renderCalendarTabs();
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    document.getElementById('monthTitle').textContent = `${year}年 ${month + 1}月`;
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < firstDay; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day empty';
+      grid.appendChild(cell);
+    }
+
+    let minPrice = Infinity, minDates = [];
+    for (let d = 1; d <= lastDate; d++) {
+      const date = new Date(year, month, d);
+      const isPast = date < today;
+      const { price, full } = generatePrice(state.carClass, year, month, d);
+      const cell = document.createElement('button');
+      cell.className = 'day';
+      cell.type = 'button';
+      if (isPast) { cell.classList.add('disabled'); cell.disabled = true; }
+      else if (full) { cell.classList.add('full'); cell.disabled = true; }
+      else {
+        cell.classList.add(classifyPrice(price, state.carClass));
+        cell.onclick = () => openNightsModal(year, month, d, price);
+        if (price < minPrice) { minPrice = price; minDates = [d]; }
+        else if (price === minPrice) minDates.push(d);
+      }
+      if (date.getTime() === today.getTime()) cell.classList.add('today');
+      const num = document.createElement('div');
+      num.className = 'day-num';
+      num.textContent = d;
+      cell.appendChild(num);
+      if (!isPast && !full) {
+        const priceEl = document.createElement('div');
+        priceEl.className = 'day-price';
+        priceEl.textContent = fmtNum(price);
+        cell.appendChild(priceEl);
+      }
+      grid.appendChild(cell);
+    }
+    document.getElementById('minPrice').innerHTML = fmtY(minPrice) + '<small>/日</small>';
+    document.getElementById('minDates').textContent = minDates.slice(0, 5).map(d => `${month + 1}/${d}`).join(', ') + ' が最安';
+  }
+
+  function changeMonth(delta) {
+    currentMonth.setMonth(currentMonth.getMonth() + delta);
+    renderCalendar();
+  }
+
+  // ===== Nights modal =====
+  let modalSelection = null;
+
+  function openNightsModal(year, month, day, price) {
+    modalSelection = { year, month, day, price, nights: 2 };
+    document.querySelectorAll('.night-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.night-btn[data-nights="2"]').classList.add('active');
+    document.getElementById('modalTitle').textContent = `${month + 1}月${day}日 から借りる`;
+    updateModalCalc();
+    document.getElementById('nightsModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('nightsModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalIfBackdrop(e) { if (e.target === e.currentTarget) closeModal(); }
+
+  function updateModalCalc() {
+    if (!modalSelection) return;
+    const { year, month, day, nights } = modalSelection;
+    const start = new Date(year, month, day);
+    const total = priceForRange(state.carClass, start, nights);
+    if (total === null) {
+      document.getElementById('modalTotal').textContent = '満車を含む';
+      return;
+    }
+    const end = new Date(year, month, day + nights - 1);
+    document.getElementById('modalPeriod').textContent =
+      `${fmtDateShort(start)} 〜 ${fmtDateShort(end)} (${nights}日間)`;
+    document.getElementById('modalPerDay').textContent = fmtY(Math.round(total / nights));
+    document.getElementById('modalTotal').textContent = fmtY(total);
+    modalSelection.total = total;
+  }
+
+  document.getElementById('nightsGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.night-btn');
+    if (!btn) return;
+    const n = btn.dataset.nights;
+    if (n === 'custom') {
+      const v = prompt('利用日数を入力 (1〜30)', '7');
+      const num = parseInt(v, 10);
+      if (!isNaN(num) && num >= 1 && num <= 30) modalSelection.nights = num;
+      else return;
+    } else {
+      modalSelection.nights = parseInt(n, 10);
+    }
+    document.querySelectorAll('.night-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateModalCalc();
+  });
+
+  function proceedFromCalendar() {
+    if (!modalSelection || modalSelection.total === undefined || modalSelection.total === null) return;
+    const { year, month, day, nights } = modalSelection;
+    state.entryPath = 'price';
+    state.startDate = new Date(year, month, day, 10, 0);
+    state.nights = nights;
+    closeModal();
+    showView('booking');
+  }
+
+  // ===== Booking flow =====
+  function renderBookingSummary() {
+    const data = CLASS_DATA[state.carClass];
+    const start = state.startDate;
+    const end = new Date(start);
+    end.setDate(end.getDate() + state.nights);
+    const baseTotal = priceForRange(state.carClass, start, state.nights) || 0;
+
+    const sum = document.getElementById('bookingSummary');
+    sum.innerHTML = `
+      <div class="summary-item" style="flex:1;min-width:0">
+        <span class="key">日程</span>
+        <span class="val">${fmtDateShort(start)} 〜 ${fmtDateShort(end)} (${state.nights}日間)</span>
+      </div>
+      <div class="summary-item" style="flex:1;min-width:0">
+        <span class="key">車種</span>
+        <span class="val">${data.emoji} ${data.name}</span>
+      </div>
+      <div class="summary-item">
+        <span class="key">小計（基本）</span>
+        <span class="val" style="color:var(--color-primary)">${fmtY(baseTotal)}</span>
+      </div>
+      <button class="edit" onclick="goHome()">変更</button>
+    `;
+    state._baseTotal = baseTotal;
+    recalcTotal();
+  }
+
+  function recalcTotal() {
+    const opts = document.querySelectorAll('[data-opt]');
+    opts.forEach(o => {
+      state.options[o.dataset.opt] = o.checked;
+    });
+  }
+
+  function goBookingStep(n) {
+    state.bookingStep = n;
+    document.querySelectorAll('.booking-step').forEach((el, i) => {
+      el.style.display = (i + 1 === n) ? 'block' : 'none';
+    });
+    document.getElementById('bookingStepNum').textContent = n;
+    const pct = Math.round((n / 3) * 100);
+    document.getElementById('bookingFill').style.width = pct + '%';
+    document.getElementById('bookingPercent').textContent = pct + '%';
+    if (n === 3) renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function backFromStep1() {
+    if (state.entryPath === 'price') showView('calendar');
+    else showView('top');
+  }
+
+  function renderReview() {
+    state.people = {
+      adult: parseInt(document.getElementById('bAdult').value, 10),
+      child: parseInt(document.getElementById('bChild').value, 10),
+      infant: parseInt(document.getElementById('bInfant').value, 10)
+    };
+    state.pickup = document.querySelector('input[name="pickup"]:checked').value;
+    state.customer = {
+      name: document.getElementById('custName').value || '（未入力）',
+      kana: document.getElementById('custKana').value || '',
+      tel: document.getElementById('custTel').value || '（未入力）',
+      email: document.getElementById('custEmail').value || '（未入力）',
+      license: document.getElementById('custLicense').value,
+      drivers: document.getElementById('custDrivers').value,
+      note: document.getElementById('custNote').value
+    };
+
+    const data = CLASS_DATA[state.carClass];
+    const start = state.startDate;
+    const end = new Date(start);
+    end.setDate(end.getDate() + state.nights);
+
+    const optTotal = Object.entries(state.options).filter(([_, v]) => v).reduce((sum, [k]) => sum + (OPTION_PRICES[k] || 0), 0);
+    const grandTotal = (state._baseTotal || 0) + optTotal;
+    const peopleStr = `大人${state.people.adult}名` + (state.people.child ? ` 子供${state.people.child}名` : '') + (state.people.infant ? ` 幼児${state.people.infant}名` : '');
+    const optStr = Object.entries(state.options).filter(([_, v]) => v).map(([k]) => OPTION_NAMES[k]).join('、') || 'なし';
+
+    document.getElementById('reviewBooking').innerHTML = `
+      <div class="review-row"><span class="key">出発</span><span class="val">${fmtDateTime(start)}</span></div>
+      <div class="review-row"><span class="key">返却</span><span class="val">${fmtDateTime(end)}</span></div>
+      <div class="review-row"><span class="key">車種</span><span class="val">${data.emoji} ${data.name}</span></div>
+      <div class="review-row"><span class="key">人数</span><span class="val">${peopleStr}</span></div>
+      <div class="review-row"><span class="key">送迎</span><span class="val">${PICKUP_NAMES[state.pickup]}</span></div>
+      <div class="review-row"><span class="key">オプション</span><span class="val">${optStr}</span></div>
+      <div class="review-row" style="padding-top:14px;border-top:2px solid var(--color-border);font-size:15px"><span class="key" style="color:var(--color-text);font-weight:600">お支払い合計</span><span class="val" style="color:var(--color-primary);font-size:20px">${fmtY(grandTotal)}</span></div>
+    `;
+
+    document.getElementById('reviewCustomer').innerHTML = `
+      <div class="review-row"><span class="key">お名前</span><span class="val">${state.customer.name} ${state.customer.kana ? '(' + state.customer.kana + ')' : ''}</span></div>
+      <div class="review-row"><span class="key">電話番号</span><span class="val">${state.customer.tel}</span></div>
+      <div class="review-row"><span class="key">メール</span><span class="val">${state.customer.email}</span></div>
+      <div class="review-row"><span class="key">免許</span><span class="val">${state.customer.license} / 運転者${state.customer.drivers}</span></div>
+      ${state.customer.note ? `<div class="review-row"><span class="key">ご連絡事項</span><span class="val">${state.customer.note}</span></div>` : ''}
+    `;
+  }
+
+  function confirmBooking() {
+    const code = 'GR-' + new Date().getFullYear().toString().slice(-2) +
+                 (state.startDate.getMonth() + 1).toString().padStart(2, '0') +
+                 state.startDate.getDate().toString().padStart(2, '0') +
+                 Math.floor(Math.random() * 99).toString().padStart(2, '0');
+    document.getElementById('reservationCode').textContent = '予約番号: ' + code;
+    showView('complete');
+  }
+
+  // ===== Init =====
+  showView('top');
+</script>
+
+</body>
+</html>
